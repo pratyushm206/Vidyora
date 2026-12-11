@@ -1,0 +1,43 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+backend/.env
+frontend/.env
+
+# Python environments and caches
+.venv/
+venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node dependencies and generated frontend output
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Local databases, vector indexes, uploads, and model caches
+backend/*.db
+backend/*.sqlite*
+backend/chroma_db/
+backend/uploads/
+backend/data/student_data.json
+.cache/
+cache/
+models/
+*.log
+
+# Tooling/runtime artifacts that are not part of the application
+.github/modernize/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

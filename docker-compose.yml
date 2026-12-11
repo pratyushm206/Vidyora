@@ -1,0 +1,16 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: sqlite:////app/state/genai_tutor.db
+      CHROMA_PERSIST_DIRECTORY: /app/state/chroma_db
+    volumes:
+      - ./backend:/app
+      - tutor_state:/app/state
+
+volumes:
+  tutor_state:
