@@ -28,6 +28,7 @@ backend/*.sqlite*
 backend/chroma_db/
 backend/uploads/
 backend/data/student_data.json
+backend/data/demo_student_data.json
 .cache/
 cache/
 models/

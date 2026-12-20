@@ -19,10 +19,10 @@ except Exception as e:
     print(f"FAILURE: sentence_transformers failed: {e}")
 
 try:
-    import google.generativeai
-    print("SUCCESS: google.generativeai imported")
+    from app.core import gemini
+    print(f"SUCCESS: Gemini REST integration imported (enabled={gemini.GEMINI_ENABLED})")
 except Exception as e:
-    print(f"FAILURE: google.generativeai failed: {e}")
+    print(f"FAILURE: Gemini integration failed: {e}")
 
 try:
     from app.main import app

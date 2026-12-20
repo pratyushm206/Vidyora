@@ -107,6 +107,7 @@ def build_pdf_summary(contents: bytes, filename: str, level: str = "intermediate
 
     return {
         "filename": filename,
+        "source_type": "pdf",
         "page_count": len(pages),
         "summary": summary,
         "pages": pages,
@@ -115,4 +116,40 @@ def build_pdf_summary(contents: bytes, filename: str, level: str = "intermediate
         "flow": flow_items,
         "ai_used": ai_used,
         "extraction_note": "PDF text and embedded images are extracted locally. Gemini is used only for a short text outline when enabled; otherwise a local extractive outline is shown.",
+    }
+
+
+def build_text_summary(contents: str, filename: str, level: str = "intermediate", use_ai: bool = True) -> dict:
+    text = _clean_text(contents)
+    if not text:
+        raise ValueError("This library note has no text to summarize.")
+    pages = [{"page": 1, "text": text}]
+    summary = None
+    ai_used = False
+    if use_ai:
+        try:
+            from app.core.gemini import generate_study_summary
+            summary = generate_study_summary(pages, level)
+            ai_used = summary is not None
+        except Exception:
+            summary = None
+    if not summary:
+        summary = _heuristic_outline(pages, level)
+    flow_items = []
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        if re.search(r"\b(first|then|next|finally|steps?|process|cycle)\b", sentence, re.I) and len(sentence) > 18:
+            flow_items.append({"page": 1, "label": sentence.strip()[:160]})
+        if len(flow_items) >= 6:
+            break
+    return {
+        "filename": filename,
+        "source_type": "notes",
+        "page_count": 1,
+        "summary": summary,
+        "pages": pages,
+        "tables": _extract_tables(text, 1)[:60],
+        "visuals": [],
+        "flow": flow_items,
+        "ai_used": ai_used,
+        "extraction_note": "This study note was retrieved from your library. Gemini is used only for a short text outline when enabled; otherwise a local extractive outline is shown.",
     }

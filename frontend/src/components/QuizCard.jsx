@@ -1,13 +1,11 @@
 import React from 'react';
-import clsx from 'clsx';
-
 const QuizCard = ({ question, options, selectedOption, onSelect, showResult, correctIndex }) => {
     return (
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-4">
             <h3 className="text-lg font-semibold mb-4">{question}</h3>
             <div className="space-y-2">
                 {options.map((option, idx) => {
-                    let optionClass = "w-full text-left p-3 rounded-md border transition-colors ";
+                    let optionClass = "w-full text-left p-3 rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ";
 
                     if (showResult) {
                         if (idx === correctIndex) {
@@ -19,15 +17,16 @@ const QuizCard = ({ question, options, selectedOption, onSelect, showResult, cor
                         }
                     } else {
                         if (idx === selectedOption) {
-                            optionClass += "bg-indigo-50 border-indigo-500 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300";
+                            optionClass += "bg-indigo-50 border-indigo-500 text-indigo-800 hover:bg-indigo-100 dark:bg-indigo-900 dark:text-indigo-100 dark:hover:bg-indigo-800 dark:hover:text-white";
                         } else {
-                            optionClass += "border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-750";
+                            optionClass += "border-gray-200 bg-white text-gray-800 hover:bg-gray-100 hover:text-gray-950 dark:border-gray-700 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-700 dark:hover:text-white";
                         }
                     }
 
                     return (
                         <button
                             key={idx}
+                            type="button"
                             onClick={() => !showResult && onSelect(idx)}
                             className={optionClass}
                             disabled={showResult}

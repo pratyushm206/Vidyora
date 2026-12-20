@@ -1,31 +1,22 @@
-from fastapi import APIRouter, HTTPException
-from app.core.supabase_client import get_progress, get_user_by_email
+from fastapi import APIRouter, HTTPException, Depends
+from app.core.supabase_client import get_progress, delete_quiz_result
+from app.core.supabase_auth import require_supabase_user
 from typing import Optional
 
 router = APIRouter()
 
 @router.get("/progress")
-async def get_user_progress(username: str):
-    # The frontend sends the username (email).
-    # We need to look up the user_id from this email to fetch progress.
-    
+async def get_user_progress(username: Optional[str] = None, current_user: dict = Depends(require_supabase_user)):
     try:
-        user = get_user_by_email(username)
-        if not user:
-            # If user not found, return empty data or handle gracefully
-            return {"status": "ok", "data": []}
-            
-        user_id = user['id']
-        data = get_progress(user_id)
+        data = get_progress(current_user["id"])
         return {"status": "ok", "data": data}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.delete("/quiz/{quiz_id}")
-async def delete_quiz(quiz_id: str):
-    from app.core.supabase_client import delete_quiz_result
+async def delete_quiz(quiz_id: str, current_user: dict = Depends(require_supabase_user)):
     try:
-        success = delete_quiz_result(quiz_id)
+        success = delete_quiz_result(quiz_id, current_user["id"])
         if success:
             return {"status": "ok", "message": "Quiz deleted"}
         else:
