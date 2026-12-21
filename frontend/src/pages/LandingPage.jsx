@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowRight, BookOpen, Brain, Check, FileText, Leaf, Sparkles, Upload, BarChart3 } from 'lucide-react';
+import { ArrowDown, ArrowRight, BookOpen, Brain, Check, FileText, Sparkles, Upload, BarChart3 } from 'lucide-react';
+import BrandLogo from '../components/BrandLogo';
 
 const features = [
     { icon: Upload, title: 'Bring your own notes', text: 'Add class notes as text or a text based PDF. Your library becomes the starting point for study.' },
@@ -13,7 +14,7 @@ export default function LandingPage() {
     return <div className="min-h-screen bg-[#f7f6ef] text-[#173b32] dark:bg-[#101b18] dark:text-[#eaf3ed]">
         <header className="border-b border-[#dfe5d8] dark:border-slate-800">
                 <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-6 md:px-10">
-                <a href="#top" className="flex items-center gap-2.5 font-bold tracking-tight"><span className="grid h-9 w-9 place-items-center rounded-2xl bg-[#1f5b49] text-lg text-white"><Leaf size={19}/></span><span className="text-xl">Vidyora</span></a>
+                <a href="#top" className="text-xl"><BrandLogo /></a>
                 <nav className="hidden items-center gap-8 text-sm font-medium text-[#547066] md:flex dark:text-slate-300"><a href="#features" className="hover:text-emerald-800">What you can do</a><a href="#method" className="hover:text-emerald-800">How it works</a><a href="#projects" className="hover:text-emerald-800">More projects</a></nav>
                 <div className="flex items-center gap-3"><Link to="/login" className="hidden text-sm font-semibold text-[#375a4c] hover:underline sm:inline dark:text-slate-200">Sign in</Link><Link to="/signup" className="rounded-full bg-[#1f5b49] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#174737]">Get started <ArrowRight size={15} className="ml-1 inline"/></Link></div>
             </div>

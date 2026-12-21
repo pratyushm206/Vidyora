@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 const projects = [
     { name: 'PrepSense', description: 'AI powered interview practice and placement readiness.', live: 'https://prepsense-mhnn.onrender.com/', repo: 'https://github.com/pratyushm206/PrepSense' },
@@ -20,7 +21,7 @@ export default function SiteFooter({ full = true }) {
     return <footer className="mt-auto border-t border-stone-200 bg-[#f4f2e9] text-stone-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-[1.15fr_1.5fr_1fr] md:px-10">
             <div>
-                <a href="/" className="inline-flex items-center gap-2 text-lg font-bold tracking-tight text-stone-900 dark:text-white"><span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-800 text-sm text-white">V</span> Vidyora</a>
+                <a href="/" className="text-lg"><BrandLogo markClassName="h-8 w-9" /></a>
                 <p className="mt-4 max-w-xs text-sm leading-6 text-stone-600 dark:text-slate-400">A calmer way to turn your own notes into understanding, practice, and steady progress.</p>
                 <a href="https://github.com/pratyushm206/Vidyora" target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:underline dark:text-emerald-300">View Vidyora source <ArrowUpRight size={15}/></a>
             </div>

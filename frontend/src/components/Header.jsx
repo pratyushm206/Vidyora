@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Sun, Moon, BookOpen, Upload, Brain, Calendar, BarChart, FileText, Menu, X, Leaf, UserRound, LogOut, Library } from 'lucide-react';
+import { Sun, Moon, BookOpen, Upload, Brain, Calendar, BarChart, FileText, Menu, X, UserRound, LogOut, Library } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 import clsx from 'clsx';
 import { signOut } from '../services/api';
 
@@ -41,7 +42,7 @@ export default function Header({ toggleTheme, darkMode }) {
     const name = session?.user?.user_metadata?.full_name || email.split('@')[0] || 'Student';
     return <header className="sticky top-0 z-50 border-b border-[#e2e7dd]/90 bg-[#f7f6ef]/90 shadow-[0_5px_25px_-20px_rgba(23,59,50,.45)] backdrop-blur-xl dark:border-slate-800/90 dark:bg-[#101b18]/90">
         <div className="mx-auto flex min-h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
-            <Link to={isAuthPage ? '/' : '/app'} className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight text-[#173b32] dark:text-white"><span className="grid h-9 w-9 place-items-center rounded-2xl bg-[#1f5b49] text-white shadow-sm"><Leaf size={19}/></span><span className="text-lg">Vidyora</span></Link>
+            <Link to={isAuthPage ? '/' : '/app'} className="shrink-0 text-lg"><BrandLogo /></Link>
             {!isAuthPage && <nav className="hidden items-center gap-0.5 lg:flex">{links.map(item=><NavItem key={item.to} item={item}/>)}</nav>}
             {!isAuthPage && <div className="flex items-center gap-2">
                 <div className="relative">
