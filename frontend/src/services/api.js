@@ -113,6 +113,14 @@ export const getStorageUsage = (username) =>
 
 export const getStudyConversations = () => api.get('/conversations');
 
+export const findStudyVisuals = (question, sources) =>
+    api.post('/study/visuals', { question, sources }, { timeout: 240000 });
+
+export const getStudyVisualPage = (documentId, page) =>
+    api.get(`/study/visuals/${documentId}/${page}`, { responseType: 'blob' });
+
+export const deleteStudyConversation = id => api.delete(`/conversations/${id}`);
+
 export const saveStudyConversation = (conversation) =>
     api.put(`/conversations/${conversation.id}`, {
         title: conversation.title,
@@ -133,6 +141,11 @@ export const updateDocumentContent = (docId, content) =>
 
 export const getStudentData = (email) =>
     api.get(`/planner/student/${email}`);
+
+export const getPlannerOverview = () => api.get('/planner/overview');
+
+export const getLearnerProfile = () => api.get('/planner/profile');
+export const updateLearnerProfile = profile => api.put('/planner/profile', profile);
 
 export const deleteQuizResult = (quizId) =>
     api.delete(`/quiz/${quizId}`);

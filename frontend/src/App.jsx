@@ -14,6 +14,7 @@ const Progress = lazy(() => import('./pages/Progress'));
 const Summaries = lazy(() => import('./pages/Summaries'));
 const LibraryPage = lazy(() => import('./pages/Library'));
 const PdfViewer = lazy(() => import('./pages/PdfViewer'));
+const Settings = lazy(() => import('./pages/Settings'));
 
 class PageErrorBoundary extends Component {
     state = { failed: false };
@@ -48,6 +49,7 @@ function App() {
     const location = useLocation();
     const isAuthPage = ['/login', '/signup'].includes(location.pathname);
     const isPdfViewer = /^\/library\/[^/]+\/view$/.test(location.pathname);
+    const isStudy = location.pathname === '/study';
     const [darkMode, setDarkMode] = useState(() => {
         return localStorage.getItem('theme') === 'dark';
     });
@@ -65,9 +67,9 @@ function App() {
     const toggleTheme = () => setDarkMode(!darkMode);
 
     return (
-        <div className={`${isPdfViewer ? 'h-[100dvh] overflow-hidden' : 'flex min-h-[100dvh] flex-col'} bg-gray-50 text-gray-900 transition-colors duration-200 dark:bg-gray-900 dark:text-gray-100`}>
+        <div className={`${isPdfViewer ? 'h-[100dvh] overflow-hidden' : isStudy ? 'flex h-[100dvh] flex-col overflow-hidden' : 'flex min-h-[100dvh] flex-col'} bg-gray-50 text-gray-900 transition-colors duration-200 dark:bg-gray-900 dark:text-gray-100`}>
             {location.pathname !== '/' && !isPdfViewer && <Header toggleTheme={toggleTheme} darkMode={darkMode} />}
-            <main className={`${isPdfViewer ? 'h-[100dvh]' : 'flex-1'} ${location.pathname === '/' || isAuthPage || isPdfViewer ? '' : location.pathname === '/study' ? 'h-[calc(100dvh-68px)] overflow-hidden' : 'container mx-auto w-full px-4 py-8'}`}>
+            <main className={`${isPdfViewer ? 'h-[100dvh]' : isStudy ? 'min-h-0 flex-1 overflow-hidden' : 'flex-1'} ${location.pathname === '/' || isAuthPage || isPdfViewer ? '' : isStudy ? 'w-full' : 'container mx-auto w-full px-4 py-8'}`}>
               <PageErrorBoundary>
                 <Suspense fallback={<div className="py-16 text-center" role="status">Loading page…</div>}>
                     <Routes>
@@ -82,12 +84,13 @@ function App() {
                         <Route path="/summaries" element={<RequireAuth><Summaries /></RequireAuth>} />
                         <Route path="/quiz" element={<RequireAuth><Quiz /></RequireAuth>} />
                         <Route path="/planner" element={<RequireAuth><Planner /></RequireAuth>} />
+                        <Route path="/settings" element={<RequireAuth><Settings darkMode={darkMode} toggleTheme={toggleTheme} /></RequireAuth>} />
                         <Route path="/progress" element={<RequireAuth><Progress /></RequireAuth>} />
                     </Routes>
                 </Suspense>
               </PageErrorBoundary>
             </main>
-            {!isPdfViewer && <SiteFooter full={location.pathname === '/'} />}
+            {!isPdfViewer && !isStudy && <SiteFooter full={location.pathname === '/'} />}
         </div>
     );
 }

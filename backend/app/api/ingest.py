@@ -3,8 +3,8 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from typing import Optional
-import io
-from pypdf import PdfReader
+from app.core.pdf_extraction import extract_pdf_pages
+from app.core.pdf_visuals import encode_page_index
 from app.core.supabase_client import (
     record_document,
     get_user_documents,
@@ -96,18 +96,18 @@ async def ingest_pdf(
     
     try:
         contents = await file.read()
-        pdf_file = io.BytesIO(contents)
-        reader = PdfReader(pdf_file)
-        text = sanitize_text("\n".join((page.extract_text() or "") for page in reader.pages)).strip()
+        pages = await run_in_threadpool(extract_pdf_pages, contents)
+        text = sanitize_text("\n".join(page["text"] for page in pages)).strip()
         if not text:
-            raise HTTPException(status_code=422, detail="This PDF has no extractable text. Scanned PDFs need OCR before ingestion.")
+            raise HTTPException(status_code=422, detail="No readable text was found, even after OCR. Try a clearer PDF or paste your notes as text.")
             
         final_source = sanitize_text(source or file.filename).strip()
         
         vector_user_id = real_user_id
         storage_path = f"{current_user['auth_user_id']}/{uuid.uuid4().hex}.pdf"
         await run_in_threadpool(upload_private_pdf, storage_path, contents)
-        record = record_document(real_user_id, file.filename, final_source, file_size, storage_path)
+        record = record_document(real_user_id, file.filename, final_source, file_size, storage_path,
+                                 content=encode_page_index(pages))
         if not record:
             await run_in_threadpool(delete_private_object, storage_path)
             raise HTTPException(status_code=500, detail="Could not save the document's storage record.")

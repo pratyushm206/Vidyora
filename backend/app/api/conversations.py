@@ -6,7 +6,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from app.core.supabase_auth import require_supabase_user
-from app.core.supabase_client import get_study_conversations, save_study_conversation
+from app.core.supabase_client import get_study_conversations, save_study_conversation, delete_study_conversation
 
 router = APIRouter(prefix="/conversations", tags=["Conversations"])
 
@@ -16,6 +16,7 @@ class ConversationMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=5000)
     sources: list[dict] = Field(default_factory=list, max_length=20)
+    visuals: list[dict] = Field(default_factory=list, max_length=2)
     error: Optional[bool] = None
     retryQuestion: Optional[str] = Field(default=None, max_length=2000)
 
@@ -29,6 +30,14 @@ class SaveConversationRequest(BaseModel):
 async def list_conversations(current_user: dict = Depends(require_supabase_user)):
     conversations = await run_in_threadpool(get_study_conversations, current_user["id"])
     return {"conversations": conversations}
+
+
+@router.delete("/{conversation_id}")
+async def remove_conversation(conversation_id: UUID, current_user: dict = Depends(require_supabase_user)):
+    deleted = await run_in_threadpool(delete_study_conversation, current_user["id"], str(conversation_id))
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Conversation not found.")
+    return {"status": "ok"}
 
 
 @router.put("/{conversation_id}")

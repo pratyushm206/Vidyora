@@ -4,6 +4,47 @@ from datetime import datetime
 import json
 import uuid
 
+
+def get_planner_profile(user_id: str):
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.id == user_id).first()
+        if not user:
+            return None
+        subjects = user.subjects or []
+        if isinstance(subjects, str):
+            try:
+                subjects = json.loads(subjects)
+            except json.JSONDecodeError:
+                subjects = []
+        return {
+            "id": str(user.id), "name": user.name, "grade": user.grade,
+            "academic_detail": user.academic_detail,
+            "subjects": subjects if isinstance(subjects, list) else [],
+        }
+    finally:
+        db.close()
+
+
+def update_learner_profile(user_id: str, name: str, grade: str | None,
+                           academic_detail: str | None, subjects: list[str]):
+    db = SessionLocal()
+    try:
+        user = db.query(User).filter(User.id == user_id).first()
+        if not user:
+            return None
+        user.name = name
+        user.grade = grade
+        user.academic_detail = academic_detail
+        user.subjects = json.dumps(subjects) if engine.dialect.name == "sqlite" else subjects
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+    return get_planner_profile(user_id)
+
 # Re-implement functions using SQLAlchemy
 
 def get_user_by_email(email: str):
@@ -185,6 +226,25 @@ def get_user_storage_bytes(user_id: str) -> int:
     finally:
         db.close()
 
+def delete_study_conversation(user_id: str, conversation_id: str):
+    db = SessionLocal()
+    try:
+        conversation = db.query(StudyConversation).filter(
+            StudyConversation.id == conversation_id,
+            StudyConversation.user_id == user_id,
+        ).first()
+        if not conversation:
+            return False
+        db.delete(conversation)
+        db.commit()
+        return True
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
+
+
 def get_study_conversations(user_id: str):
     db = SessionLocal()
     try:
@@ -249,6 +309,20 @@ def get_document_by_id(doc_id: str):
             "filename": doc.filename,
             "source": doc.source,
         }
+    finally:
+        db.close()
+
+
+def save_pdf_page_index(doc_id: str, user_id: str, content: str):
+    db = SessionLocal()
+    try:
+        doc = db.query(Document).filter(Document.id == doc_id, Document.user_id == user_id).first()
+        if doc and doc.storage_path:
+            doc.content = content
+            db.commit()
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()
 

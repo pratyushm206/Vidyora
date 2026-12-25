@@ -7,6 +7,7 @@ from collections import Counter
 from io import BytesIO
 
 from pypdf import PdfReader
+from app.core.pdf_extraction import extract_pdf_pages
 
 
 def _clean_text(value: str) -> str:
@@ -29,7 +30,12 @@ def _extract_tables(page_text: str, page_number: int) -> list[dict]:
 
 def _heuristic_outline(pages: list[dict], level: str) -> dict:
     text = " ".join(page["text"] for page in pages)
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if len(s.split()) >= 7]
+    if not text.strip():
+        return {
+            "overview": "No reliable study text could be recovered from this document. Review the original pages or upload a clearer copy.",
+            "key_points": [], "key_terms": [], "revision_questions": [],
+        }
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", text) if len(s.split()) >= 7]
     ranked = sorted(
         enumerate(sentences),
         key=lambda item: (sum(word in item[1].lower() for word in ("because", "therefore", "important", "process", "is called", "means")), -item[0]),
@@ -42,7 +48,7 @@ def _heuristic_outline(pages: list[dict], level: str) -> dict:
             points.append(candidate)
         if len(points) == 7:
             break
-    points = points or ["The document has little extractable text. Review the page visuals below for the original material."]
+    points = points or [s.strip()[:240] for s in text.splitlines() if 20 <= len(s.strip()) <= 240][:4]
     words = re.findall(r"[A-Za-z][A-Za-z-]{4,}", text.lower())
     common = {"which", "their", "there", "these", "those", "where", "about", "would", "could", "should", "there", "being", "between", "through", "using", "based", "after", "before", "because", "important", "chapter", "figure", "table", "study", "notes"}
     terms = [{"term": word.title(), "definition": f"A recurring term in these notes ({count} mentions). Review its meaning in context."} for word, count in Counter(words).most_common(12) if word not in common][:6]
@@ -56,19 +62,21 @@ def _heuristic_outline(pages: list[dict], level: str) -> dict:
 
 def build_pdf_summary(contents: bytes, filename: str, level: str = "intermediate", use_ai: bool = True) -> dict:
     reader = PdfReader(BytesIO(contents))
-    pages = []
+    pages = extract_pdf_pages(contents, include_images=True)
     tables = []
     visuals = []
     for index, page in enumerate(reader.pages, start=1):
-        text = _clean_text(page.extract_text() or "")
-        pages.append({"page": index, "text": text})
+        text = _clean_text(pages[index - 1]["text"])
         tables.extend(_extract_tables(text, index))
+        if pages[index - 1]["method"] != "text":
+            continue
         page_image = None
         try:
             page_image = base64.b64encode(page.images[0].data).decode("ascii") if page.images else None
+            image_count = len(page.images)
         except Exception:
             page_image = None
-        image_count = len(getattr(page, "images", []))
+            image_count = 0
         if image_count or not text:
             visuals.append({
                 "page": index,
@@ -115,7 +123,7 @@ def build_pdf_summary(contents: bytes, filename: str, level: str = "intermediate
         "visuals": visuals,
         "flow": flow_items,
         "ai_used": ai_used,
-        "extraction_note": "PDF text and embedded images are extracted locally. Gemini is used only for a short text outline when enabled; otherwise a local extractive outline is shown.",
+        "extraction_note": "PDF text is extracted locally. Scanned or unreliable pages use local OCR when available. Review the original page for diagrams and OCR mistakes.",
     }
 
 

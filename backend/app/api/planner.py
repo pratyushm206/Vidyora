@@ -5,6 +5,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from typing import List, Optional
 import logging
 from app.core.supabase_auth import require_supabase_user
+from app.core.supabase_client import get_planner_profile, get_progress, get_user_documents, update_learner_profile
+from app.core.planner import build_planner
+from fastapi.concurrency import run_in_threadpool
 
 # Configure logger
 logger = logging.getLogger(__name__)
@@ -57,6 +60,45 @@ def load_data():
     except Exception as e:
         logger.error(f"Error loading JSON: {e}")
         return {}
+
+@router.get("/overview")
+async def planner_overview(current_user: dict = Depends(require_supabase_user)):
+    user_id = current_user["id"]
+    profile = await run_in_threadpool(get_planner_profile, user_id)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Your learner profile could not be found.")
+    documents = await run_in_threadpool(get_user_documents, user_id)
+    quizzes = await run_in_threadpool(get_progress, user_id)
+    return build_planner(profile, documents, quizzes)
+
+
+class LearnerProfileUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    grade: Optional[str] = Field(default=None, max_length=80)
+    academic_detail: Optional[str] = Field(default=None, max_length=120)
+    subjects: list[str] = Field(default_factory=list, max_length=20)
+
+
+@router.get("/profile")
+async def learner_profile(current_user: dict = Depends(require_supabase_user)):
+    profile = await run_in_threadpool(get_planner_profile, current_user["id"])
+    if not profile:
+        raise HTTPException(status_code=404, detail="Learner profile not found.")
+    return profile
+
+
+@router.put("/profile")
+async def save_learner_profile(request: LearnerProfileUpdate, current_user: dict = Depends(require_supabase_user)):
+    name = request.name.strip()
+    subjects = list(dict.fromkeys(subject.strip()[:100] for subject in request.subjects if subject.strip()))
+    if not name:
+        raise HTTPException(status_code=422, detail="Please enter a name.")
+    profile = await run_in_threadpool(update_learner_profile, current_user["id"], name,
+                                      request.grade or None, request.academic_detail or None, subjects)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Learner profile not found.")
+    return profile
+
 
 @router.get("/student/{email}", response_model=StudentData)
 async def get_student_data(email: str, current_user: dict = Depends(require_supabase_user)):

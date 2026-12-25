@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 load_dotenv(override=False)
 
 from app.api import ingest, ask, quiz, health, progress, planner, summaries, conversations
+from app.api import study_visuals
 from app.db.session import Base, engine
 from app.db import models as _models
 from app.db.models import User
@@ -107,6 +108,7 @@ app.include_router(progress.router, tags=["Progress"])
 app.include_router(planner.router, tags=["Planner"])
 app.include_router(summaries.router, tags=["Summaries"])
 app.include_router(conversations.router)
+app.include_router(study_visuals.router)
 app.include_router(health.router, tags=["Health"])
 
 @app.get("/")

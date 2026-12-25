@@ -25,7 +25,7 @@ Vidyora brings study materials into a single workspace. Add notes or text-based 
 | Summaries | Create structured outlines from selectable PDF text. |
 | Planner | Explore a study planner using sample profile data. |
 
-Google Gemini can provide generated explanations and outlines when enabled. Local text extraction for summaries also works without Gemini. Scanned PDFs and complex diagrams have limited support.
+Google Gemini can provide generated explanations and outlines when enabled. Local text extraction for summaries also works without Gemini. Scanned pages and unreliable text layers are processed with local OCR during upload and summarization. OCR can take longer and may misread diagrams or unusual fonts. Summaries show page previews and warnings when text cannot be recovered. OCR processes up to 30 pages per PDF request.
 
 ## Technology
 
